@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Waterline / River Surface Line -->
+    <path
+        android:fillColor="#38BDF8"
+        android:pathData="M16,74 L92,74 L92,76 L16,76 Z" />
+
+    <!-- Left Bridge Concrete Pier / Abutment -->
+    <path
+        android:fillColor="#F59E0B"
+        android:pathData="M30,74 L30,58 L36,58 L36,74 Z" />
+
+    <!-- Right Bridge Concrete Pier / Abutment -->
+    <path
+        android:fillColor="#F59E0B"
+        android:pathData="M72,74 L72,58 L78,58 L78,74 Z" />
+
+    <!-- Left Approach Roadway -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M16,58 L36,58 L36,62 L16,62 Z" />
+
+    <!-- Right Approach Roadway -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M72,58 L92,58 L92,62 L72,62 Z" />
+
+    <!-- Raised Left Bascule Leaf -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M34,58 L48,34 L51,36 L37,60 Z" />
+
+    <!-- Raised Right Bascule Leaf -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M74,58 L60,34 L57,36 L71,60 Z" />
+
+    <!-- Left Under-Deck Girder Accent -->
+    <path
+        android:fillColor="#E2E8F0"
+        android:pathData="M34,58 L42,44 L45,46 L37,60 Z" />
+
+    <!-- Right Under-Deck Girder Accent -->
+    <path
+        android:fillColor="#E2E8F0"
+        android:pathData="M74,58 L66,44 L63,46 L71,60 Z" />
+
+    <!-- LINE OF CARS STOPPED ON LEFT APPROACH ROAD -->
+
+    <!-- Left Car 2 (Amber SUV, Back of line) -->
+    <path
+        android:fillColor="#F59E0B"
+        android:pathData="M19,51 L23,51 L24,54 L18,54 Z" />
+    <path
+        android:fillColor="#F59E0B"
+        android:pathData="M17,54 L25,54 C25.5,54 26,54.5 26,55 L26,58 L16,58 L16,55 C16,54.5 16.5,54 17,54 Z" />
+    <path
+        android:fillColor="#0F172A"
+        android:pathData="M18,58 C18,57 19,57 19,58 Z M23,58 C23,57 24,57 24,58 Z" />
+
+    <!-- Left Car 1 (Red Sedan, Stopped at Bridge) -->
+    <path
+        android:fillColor="#EF4444"
+        android:pathData="M29,52 L32,52 L33,54 L28,54 Z" />
+    <path
+        android:fillColor="#EF4444"
+        android:pathData="M27,54 L34,54 C34.5,54 35,54.5 35,55 L35,58 L26,58 L26,55 C26,54.5 26.5,54 27,54 Z" />
+    <path
+        android:fillColor="#0F172A"
+        android:pathData="M28,58 C28,57 29,57 29,58 Z M32,58 C32,57 33,57 33,58 Z" />
+
+    <!-- LINE OF CARS STOPPED ON RIGHT APPROACH ROAD -->
+
+    <!-- Right Car 1 (Red Sedan, Stopped at Bridge) -->
+    <path
+        android:fillColor="#EF4444"
+        android:pathData="M76,52 L79,52 L80,54 L75,54 Z" />
+    <path
+        android:fillColor="#EF4444"
+        android:pathData="M74,54 L81,54 C81.5,54 82,54.5 82,55 L82,58 L73,58 L73,55 C73,54.5 73.5,54 74,54 Z" />
+    <path
+        android:fillColor="#0F172A"
+        android:pathData="M75,58 C75,57 76,57 76,58 Z M79,58 C79,57 80,57 80,58 Z" />
+
+    <!-- Right Car 2 (Sky Blue SUV, Back of line) -->
+    <path
+        android:fillColor="#38BDF8"
+        android:pathData="M85,51 L89,51 L90,54 L84,54 Z" />
+    <path
+        android:fillColor="#38BDF8"
+        android:pathData="M83,54 L91,54 C91.5,54 92,54.5 92,55 L92,58 L82,58 L82,55 C82,54.5 82.5,54 83,54 Z" />
+    <path
+        android:fillColor="#0F172A"
+        android:pathData="M84,58 C84,57 85,57 85,58 Z M89,58 C89,57 90,57 90,58 Z" />
+
+</vector>
