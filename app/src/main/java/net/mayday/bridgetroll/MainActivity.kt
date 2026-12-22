@@ -32,9 +32,13 @@ class MainActivity : ComponentActivity() {
     fun ShowBridgeState(modifier: Modifier = Modifier,
                         viewModel: BridgeViewModel = viewModel() ) {
         val bridgeList by viewModel.bridgeDetailsList.collectAsStateWithLifecycle()
-        bridgeList.forEach { bridge ->
-            println( bridge )
+        val statusList =  viewModel.furtherProcessing( bridgeList)
+        statusList.forEach { bridge ->
+            println(bridge)
         }
+//        bridgeList.forEach { bridge ->
+//            println( bridge )
+//        }
 
     }
 

@@ -27,7 +27,7 @@ class BridgeRepositoryImpl(
                     closedTime = parseIsoToEpochMillis(dto.closeDateTime),
                     minutesOpen = dto.minutesOpen?.toIntOrNull() ?: 0
                 )
-            }.filter { it.name == "Fremont" || it.name == "Ballard" }
+            }
 
         }
     }
