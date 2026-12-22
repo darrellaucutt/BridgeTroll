@@ -1,18 +1,25 @@
 package net.mayday.bridgetroll.data
 
 import android.app.Application
+import android.os.Build
+import android.util.Log
+import androidx.annotation.RequiresApi
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import net.mayday.bridgetroll.RetrofitClient
-import kotlin.collections.emptyList
-import kotlin.collections.filter
+import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
+import java.util.Date
+import java.util.Locale
 import kotlin.time.Duration.Companion.milliseconds
+
 
 class BridgeViewModel(application: Application) : AndroidViewModel(application) {
 
@@ -33,12 +40,13 @@ class BridgeViewModel(application: Application) : AndroidViewModel(application) 
         )
 
 
+    @RequiresApi(Build.VERSION_CODES.O)
     fun furtherProcessing(bridgeEvents : List<BridgeDetails>) : List<BridgeStatus> {
         //Returning list in case I add more bridges
         val ballardBridgeEvents =  bridgeEvents.filter { it.name == "Ballard" }
         val fremontBridgeEvents = bridgeEvents.filter { it.name == "Fremont" }
         fremontBridgeEvents.forEach { bridge ->
-            println("after processing $bridge")
+            Log.d(TAG,"after processing $bridge")
         }
         val statusList = mutableListOf<BridgeStatus>()
         val ballard = getState(ballardBridgeEvents)
@@ -52,18 +60,19 @@ class BridgeViewModel(application: Application) : AndroidViewModel(application) 
         return statusList
     }
 
+    @RequiresApi(Build.VERSION_CODES.O)
     private fun getState(bridgeEvents: List<BridgeDetails>) : BridgeStatus? {
         bridgeEvents.forEach { event ->
-            println("Bridge Event before sorting $event")
+            Log.d(TAG, "Bridge Event before sorting $event")
         }
         bridgeEvents.sortedBy { it.openTime } //this should be most recent, closedTime could be null
         bridgeEvents.forEach { event ->
-            println("Bridge Event after sorting $event")
+            Log.d(TAG, "Bridge Event after sorting $event")
         }
         val theEvent = bridgeEvents.firstOrNull() ?: return null
         return BridgeStatus( theEvent.name,
-            lastOpenedForBoats = longToDate(theEvent.openTime),
-            lastClosForBoats = longToDate(theEvent.closedTime),
+            lastOpenedForBoats = theEvent.longToDate(theEvent.openTime),
+            lastClosForBoats = theEvent.longToDate(theEvent.closedTime),
             timeOpened = theEvent.minutesOpen,
             state = computeState(theEvent)
             )
@@ -83,10 +92,13 @@ class BridgeViewModel(application: Application) : AndroidViewModel(application) 
         return BridgeState.Closed
     }
 
-    private fun longToDate(time: Long) : String {
-        return ""
-    }
 
     fun forceRefresh() {}
 
+    companion object {
+        val pattern = "MMM d, h:mm a"
+        val TAG = "Bridge Troll"
+    }
+
 }
+

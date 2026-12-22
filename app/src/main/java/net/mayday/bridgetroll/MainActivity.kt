@@ -1,6 +1,7 @@
 package net.mayday.bridgetroll
 
 import android.os.Bundle
+import android.util.Log
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -34,7 +35,7 @@ class MainActivity : ComponentActivity() {
         val bridgeList by viewModel.bridgeDetailsList.collectAsStateWithLifecycle()
         val statusList =  viewModel.furtherProcessing( bridgeList)
         statusList.forEach { bridge ->
-            println(bridge)
+            Log.d(BridgeViewModel.TAG, bridge.toString())
         }
 //        bridgeList.forEach { bridge ->
 //            println( bridge )
