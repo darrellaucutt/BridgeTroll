@@ -1,12 +1,11 @@
-package net.mayday.bridgetroll
+package net.mayday.bridgetroll.data
 
 import kotlinx.serialization.json.Json
-import net.mayday.bridgetroll.data.SeattleBridgeApiService
 import okhttp3.MediaType.Companion.toMediaType
 import retrofit2.Retrofit
 import retrofit2.converter.kotlinx.serialization.asConverterFactory
 
-object RetrofitClient {
+object SeattleApiRetrofitClient {
     private const val BASE_URL = "https://data.seattle.gov/"
 
     private val json = Json {

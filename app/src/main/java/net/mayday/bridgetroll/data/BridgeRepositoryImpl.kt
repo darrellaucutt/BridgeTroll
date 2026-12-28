@@ -2,22 +2,26 @@ package net.mayday.bridgetroll.data
 
 import android.os.Build
 import androidx.annotation.RequiresApi
+import kotlinx.serialization.json.Json
 import java.time.LocalDateTime
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 
 interface BridgeRepository {
     suspend fun getRecentBridgeOpenings(): Result<List<BridgeDetails>>
+    suspend fun getLiveBridgeStatuses(): Result<List<SeattleWebBridgeDto>>
+    suspend fun getCombinedBridgeData(): CombinedBridgeResult
 }
 
 class BridgeRepositoryImpl(
-    private val apiService: SeattleBridgeApiService
+    private val officialApi: SeattleBridgeApiService = SeattleApiRetrofitClient.apiService,
+    private val liveApi: SeattleWebApiService = SeattleWebRetrofitClient.apiService
 ) : BridgeRepository {
 
     @RequiresApi(Build.VERSION_CODES.O)
     override suspend fun getRecentBridgeOpenings(): Result<List<BridgeDetails>> {
         return runCatching {
-            val responseDtos = apiService.fetchBridgeOpenings(limit =20)
+            val responseDtos = officialApi.fetchBridgeOpenings(limit = 20)
 
             // Map raw DTOs into clean BridgeDetails domain models
             responseDtos.map { dto ->
@@ -28,8 +32,47 @@ class BridgeRepositoryImpl(
                     minutesOpen = dto.minutesOpen?.toIntOrNull() ?: 0
                 )
             }
-
         }
+    }
+
+    override suspend fun getLiveBridgeStatuses(): Result<List<SeattleWebBridgeDto>> {
+        return runCatching {
+            val responseBody = liveApi.fetchBridgeOpeningsRaw().string()
+            parseSeattleWebBridgeJson(responseBody)
+        }
+    }
+
+    @RequiresApi(Build.VERSION_CODES.O)
+    override suspend fun getCombinedBridgeData(): CombinedBridgeResult {
+        val officialResult = getRecentBridgeOpenings()
+        val liveResult = getLiveBridgeStatuses()
+
+        return CombinedBridgeResult(
+            historicalOpenings = officialResult.getOrDefault(emptyList()),
+            liveStatuses = liveResult.getOrDefault(emptyList()),
+            officialError = officialResult.exceptionOrNull(),
+            liveError = liveResult.exceptionOrNull()
+        )
+    }
+
+    /**
+     * Parses raw JSON response from web.seattle.gov, handling double-serialized JSON strings.
+     */
+    private fun parseSeattleWebBridgeJson(rawResponseBody: String): List<SeattleWebBridgeDto> {
+        val trimmed = rawResponseBody.trim()
+        val json = Json {
+            ignoreUnknownKeys = true
+            isLenient = true
+            coerceInputValues = true
+        }
+
+        val jsonContent = if (trimmed.startsWith("\"") && trimmed.endsWith("\"")) {
+            runCatching { json.decodeFromString<String>(trimmed) }.getOrDefault(trimmed)
+        } else {
+            trimmed
+        }
+
+        return json.decodeFromString(jsonContent)
     }
 
     /**
