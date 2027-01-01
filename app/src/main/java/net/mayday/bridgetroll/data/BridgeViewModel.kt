@@ -63,28 +63,53 @@ class BridgeViewModel(application: Application) : AndroidViewModel(application) 
     }
 
     @RequiresApi(Build.VERSION_CODES.O)
-    fun furtherProcessing(bridgeEvents: List<BridgeDetails>): List<BridgeStatus> {
-        // Returning list in case I add more bridges
-        val ballardBridgeEvents = bridgeEvents.filter { it.name == "Ballard" }
-        val fremontBridgeEvents = bridgeEvents.filter { it.name == "Fremont" }
-        val montLakeBridgeEvents = bridgeEvents.filter { it.name == "Montlakd" }
-        fremontBridgeEvents.forEach { bridge ->
-            Log.d(TAG, "after processing $bridge")
-        }
+    fun furtherProcessing(
+        bridgeEvents: List<BridgeDetails>,
+        liveStatuses: List<SeattleWebBridgeDto> = emptyList()
+    ): List<BridgeStatus> {
+        val targetBridges = listOf("Ballard", "Fremont", "Montlake")
         val statusList = mutableListOf<BridgeStatus>()
-        val ballard = getState(ballardBridgeEvents)
-        if (ballard != null) {
-            statusList.add(ballard)
-        }
-        val fremont = getState(fremontBridgeEvents)
-        if (fremont != null) {
-            statusList.add(fremont)
-        }
-        val montlake = getState(montLakeBridgeEvents)
-        if (montlake != null) {
-            statusList.add(montlake)
+
+        for (bridgeName in targetBridges) {
+            val historicalForBridge = bridgeEvents.filter { it.name.equals(bridgeName, ignoreCase = true) }
+            val liveDtoForBridge = liveStatuses.firstOrNull {
+                it.displayName.equals(bridgeName, ignoreCase = true) ||
+                        it.name?.contains(bridgeName, ignoreCase = true) == true
+            }
+
+            val status = getBridgeStatusWithPrecedence(bridgeName, historicalForBridge, liveDtoForBridge)
+            if (status != null) {
+                statusList.add(status)
+            }
         }
         return statusList
+    }
+
+    @RequiresApi(Build.VERSION_CODES.O)
+    private fun getBridgeStatusWithPrecedence(
+        bridgeName: String,
+        historicalEvents: List<BridgeDetails>,
+        liveDto: SeattleWebBridgeDto?
+    ): BridgeStatus? {
+        val historicalStatus = getState(historicalEvents)
+
+        // Live API Data takes precedence if available
+        if (liveDto != null && !liveDto.status.isNullOrBlank()) {
+            val isLiveOpen = liveDto.status.equals("Open", ignoreCase = true)
+            val liveState = if (isLiveOpen) BridgeState.Opened else BridgeState.Closed
+
+            return BridgeStatus(
+                name = bridgeName,
+                lastOpenedForBoats = historicalStatus?.lastOpenedForBoats ?: "N/A",
+                lastClosForBoats = historicalStatus?.lastClosForBoats,
+                timeOpened = historicalStatus?.timeOpened ?: 0,
+                state = liveState,
+                source = DataSourceOrigin.LIVE
+            )
+        }
+
+        // Fallback to historical calculations if live data is not available
+        return historicalStatus
     }
 
     @RequiresApi(Build.VERSION_CODES.O)
@@ -98,11 +123,12 @@ class BridgeViewModel(application: Application) : AndroidViewModel(application) 
         }
         val theEvent = sorted.firstOrNull() ?: return null
         return BridgeStatus(
-            theEvent.name,
+            name = theEvent.name,
             lastOpenedForBoats = theEvent.longToDate(theEvent.openTime),
             lastClosForBoats = theEvent.longToDate(theEvent.closedTime),
             timeOpened = theEvent.minutesOpen,
-            state = computeState(theEvent)
+            state = computeState(theEvent),
+            source = theEvent.source
         )
     }
 

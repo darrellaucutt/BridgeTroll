@@ -41,9 +41,8 @@ class MainActivity : ComponentActivity() {
         viewModel: BridgeViewModel = viewModel()
     ) {
         val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-        val bridgeList by viewModel.bridgeDetailsList.collectAsStateWithLifecycle()
         val statusList = if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
-            viewModel.furtherProcessing(bridgeList)
+            viewModel.furtherProcessing(uiState.bridgeList, uiState.liveBridgeStatuses)
         } else emptyList()
 
         Column(modifier = modifier.padding(16.dp)) {

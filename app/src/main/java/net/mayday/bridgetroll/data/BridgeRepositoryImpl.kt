@@ -29,7 +29,8 @@ class BridgeRepositoryImpl(
                     name = dto.entityName ?: "Unknown Bridge",
                     openTime = parseIsoToEpochMillis(dto.openDateTime),
                     closedTime = parseIsoToEpochMillis(dto.closeDateTime),
-                    minutesOpen = dto.minutesOpen?.toIntOrNull() ?: 0
+                    minutesOpen = dto.minutesOpen?.toIntOrNull() ?: 0,
+                    source = DataSourceOrigin.HISTORICAL
                 )
             }
         }
