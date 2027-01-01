@@ -6,14 +6,10 @@ import android.util.Log
 import androidx.annotation.RequiresApi
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
-import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.flow
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
-import kotlinx.coroutines.launch
 import kotlin.time.Duration.Companion.milliseconds
 
 class BridgeViewModel(application: Application) : AndroidViewModel(application) {
@@ -23,44 +19,25 @@ class BridgeViewModel(application: Application) : AndroidViewModel(application) 
         liveApi = SeattleWebRetrofitClient.apiService
     )
 
-    private val _uiState = MutableStateFlow(BridgeUiState(officialApiStatus = ApiSourceStatus.Loading, liveApiStatus = ApiSourceStatus.Loading))
-    val uiState: StateFlow<BridgeUiState> = _uiState.asStateFlow()
-
-    val bridgeDetailsList: StateFlow<List<BridgeDetails>> = flow {
-        val result = repository.getRecentBridgeOpenings()
-        emit(result.getOrDefault(emptyList()))
-    }.map { list ->
-        list.filter { bridge ->
-            bridge.name == "Ballard" || bridge.name == "Fremont" || bridge.name == "Montlake"
+    val bridgeStatusList: StateFlow<List<BridgeStatus>> = flow {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            val combined = repository.getCombinedBridgeData()
+            if (combined.liveError != null) {
+                Log.e(TAG, "Live error: ${combined.liveError}")
+            }
+            if (combined.officialError != null) {
+                Log.e(TAG, "Official error: ${combined.officialError}")
+            }
+            val processedList = furtherProcessing(combined.historicalOpenings, combined.liveStatuses)
+            emit(processedList)
+        } else {
+            emit(emptyList())
         }
     }.stateIn(
         scope = viewModelScope,
         started = SharingStarted.WhileSubscribed(5000),
         initialValue = emptyList()
     )
-
-    init {
-        loadData()
-    }
-
-    fun loadData() {
-        viewModelScope.launch {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                val combined = repository.getCombinedBridgeData()
-                _uiState.value = BridgeUiState(
-                    bridgeList = combined.historicalOpenings,
-                    liveBridgeStatuses = combined.liveStatuses,
-                    officialApiStatus = if (combined.officialError != null) {
-                        ApiSourceStatus.Error(combined.officialError.localizedMessage ?: "Official API Error")
-                    } else ApiSourceStatus.Success,
-                    liveApiStatus = if (combined.liveError != null) {
-                        Log.e(TAG, "Live error ${combined.liveError}")
-                        ApiSourceStatus.Error(combined.liveError.localizedMessage ?: "Live API Error")
-                    } else ApiSourceStatus.Success
-                )
-            }
-        }
-    }
 
     @RequiresApi(Build.VERSION_CODES.O)
     fun furtherProcessing(
@@ -145,9 +122,7 @@ class BridgeViewModel(application: Application) : AndroidViewModel(application) 
         return BridgeState.Closed
     }
 
-    fun forceRefresh() {
-        loadData()
-    }
+    fun forceRefresh() {}
 
     companion object {
         val pattern = "MMM d, h:mm a"
